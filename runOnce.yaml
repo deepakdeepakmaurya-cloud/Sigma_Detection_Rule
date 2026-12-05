@@ -13,7 +13,14 @@ logsource:
 detection:
   selection_registry:
     EventID: 13
-    TargetObject|contains: '\CurrentVersion\RunOnce'
+    TargetObject|contains: 
+      - '\CurrentVersion\RunOnce'
+      - '\CurrentVersion\Run'
+  selection_file:
+    EventID: 11
+    TargetFilename|contains:
+      - '\Windows\Start Menu\Programs\Startup\'
+      - '\ProgramData\Microsoft\Windows\Start Menu\Programs\StartUp\'
   selection_process:
     EventID: 1
     ParentImage|endswith: '\runonce.exe'
