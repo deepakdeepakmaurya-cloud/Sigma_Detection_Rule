@@ -1,0 +1,23 @@
+title: Persistence in RunOnce key
+description: Detects any binary spawned by RunOnce
+references:
+  - https://attack.mitre.org/techniques/T1547/001/
+author: Deepak Maurya
+date: 2026-12-05
+tags:
+  - attack.persistence
+  - attack.t1547.001
+logsource:
+  product: windows
+  service: sysmon
+detection:
+  selection_registry:
+    EventID: 13
+    TargetObject|contains: '\CurrentVersion\RunOnce'
+  selection_process:
+    EventID: 1
+    ParentImage|endswith: '\runonce.exe'
+  condition: 1 of selection_*
+falsepositives:
+  - Software installers and updaters that legitimately use RunOnce for cleanuptask
+level: medium
