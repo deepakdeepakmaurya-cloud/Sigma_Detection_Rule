@@ -1,0 +1,27 @@
+title: Attempt of PSExec style installation/execution 
+name: file_event_win_smb_admin_share_exe_drop
+description: Detects an executable written under the Windows directory by the System process (PID 4), which is how remote SMB writes to ADMIN$ appear. This is typical of PsExec-style tools copying their service binary to a target. Correlate with service creation (7045 or 4697) and process execution from services.exe.
+references:
+    - https://attack.mitre.org/techniques/T1021/002/
+    - https://attack.mitre.org/techniques/T1569/002/
+author: Deepak Maurya
+date: 2026-12-05
+tags:
+    - attack.lateral-movement
+    - attack.execution
+    - attack.t1021.002
+    - attack.t1569.002
+logsource:
+  product: windows
+  service: sysmon
+detection:
+  selection_event:
+    EventID: 11
+    ProcessId: 4
+    TargetFilename|startswith: 'C:\Windows\'
+    TargetFilename|endswith: '.exe'
+  condition: selection_event
+falsepositives:
+    - Legitimate remote software deployment or administration that copies executables to ADMIN$ (SCCM, PDQ, other deployment tools)
+    - Administrators using PsExec or similar tools for sanctioned remote work
+level: medium

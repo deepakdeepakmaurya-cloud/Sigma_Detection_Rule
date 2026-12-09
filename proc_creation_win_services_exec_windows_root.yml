@@ -1,0 +1,24 @@
+title: Process Executed from Windows Directory Root by Service Control Manager
+name: proc_creation_win_services_exec_windows_root
+description: Detects a process started by services.exe whose binary sits directly in the Windows directory (not a subfolder). PsExec-style tools run their service executable from there after copying it to ADMIN$. Confirms that a service binary actually executed, and is most useful when correlated with the SMB executable drop and service installation rules.
+references:
+    - https://attack.mitre.org/techniques/T1569/002/
+    - https://attack.mitre.org/techniques/T1021/002/
+author: Deepak Maurya
+date: 2026-12-05
+tags:
+    - attack.execution
+    - attack.t1569.002
+logsource:
+  product: windows
+  service: sysmon
+detection:
+  selection_event:
+    EventID: 1
+    ParentImage|endswith: "services.exe"
+    Image|re: '(?i)^C:\\Windows\\[^\\]+\.exe$'
+  condition: selection_event
+falsepositives:
+    - Legitimate software or agents that run a service binary from the Windows directory root
+    - Sanctioned administration with PsExec or similar tools
+level: medium

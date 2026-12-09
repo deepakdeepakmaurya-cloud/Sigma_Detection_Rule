@@ -1,0 +1,25 @@
+title: PsExec-Style Remote Execution - Drop, Service Install and Execution
+description: Detects an executable written to the Windows directory over SMB, followed by a service installation from the Windows directory root, followed by that service binary being started by services.exe, all on the same host within a short window. Matches the PsExec, PAExec and Impacket-psexec execution chain.
+references:
+    - https://attack.mitre.org/techniques/T1569/002/
+    - https://attack.mitre.org/techniques/T1021/002/
+author: Deepak Maurya
+date: 2026-12-05
+tags:
+    - attack.lateral-movement
+    - attack.execution
+    - attack.t1021.002
+    - attack.t1569.002
+correlation:
+  type: temporal_ordered
+  rules:
+    - file_event_win_smb_admin_share_exe_drop
+    - win_system_service_install_windows_root
+    - proc_creation_win_services_exec_windows_root
+  group-by:
+    - Computer
+  timespan: 60m
+falsepositives:
+    - Remote deployment tools that drop, register and start a service binary in the Windows directory root
+    - Sanctioned administration with PsExec or similar tools
+level: high

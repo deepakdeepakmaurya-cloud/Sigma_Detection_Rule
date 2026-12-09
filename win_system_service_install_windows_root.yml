@@ -1,0 +1,30 @@
+title: Service Installed with Binary in Windows Directory Root
+name: win_system_service_install_windows_root
+description: Detects a new service whose binary sits directly in the Windows directory, where PsExec-style tools place their service executable after copying it to ADMIN$. Most useful when correlated with the SMB executable drop rule.
+references:
+    - https://attack.mitre.org/techniques/T1569/002/
+    - https://attack.mitre.org/techniques/T1021/002/
+author: Deepak Maurya
+date: 2026-12-05
+tags:
+    - attack.lateral-movement
+    - attack.execution
+    - attack.t1021.002
+    - attack.t1569.002
+logsource:
+  product: windows
+  service: system
+detection:
+  selection_event:
+    EventID: 7045
+    ImagePath|re: '(?i)^"?(C:\\Windows|%SystemRoot%)\\[^\\"]+\.exe'
+  condition: selection_event
+Correalation: 
+  type: temporal_ordered
+  rules: file_event_win_smb_admin_share_exe_drop
+  group-by:
+    - Computer
+falsepositives:
+    - Legitimate software or agents that install a service binary into the Windows directory root
+    - Sanctioned administration with PsExec or similar tools
+level: medium

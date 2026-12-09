@@ -1,0 +1,23 @@
+title: Service Installed with Binary in Windows Directory Root (Security 4697)
+name: win_security_service_install_windows_root
+description: Detects a new service installed via Security event 4697 whose binary sits directly in the Windows directory, where PsExec-style tools place their service executable after copying it to ADMIN$. Requires the Audit Security System Extension policy to be enabled.
+references:
+    - https://attack.mitre.org/techniques/T1569/002/
+    - https://attack.mitre.org/techniques/T1021/002/
+author: Deepak Maurya
+date: 2026-12-05
+tags:
+    - attack.execution
+    - attack.t1569.002
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4697
+        ServiceFileName|re: '(?i)^"?(C:\\Windows|%SystemRoot%)\\[^\\"]+\.exe'
+    condition: selection
+falsepositives:
+    - Software or agents that install a service binary into the Windows directory root
+    - Sanctioned administration with PsExec or similar tools
+level: low
