@@ -18,7 +18,7 @@ correlation:
     - proc_creation_win_services_exec_windows_root
   group-by:
     - Computer
-  timespan: 60m
+  timespan: 1m
 falsepositives:
     - Remote deployment tools that drop, register and start a service binary in the Windows directory root
     - Sanctioned administration with PsExec or similar tools
